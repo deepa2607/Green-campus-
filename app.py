@@ -360,6 +360,9 @@ def page_overview():
 def page_energy():
     page_header("Energy", "Where the campus uses electricity, and when.")
     sel = st.multiselect("Buildings", list(D.BUILDINGS), default=list(D.BUILDINGS))
+    if not sel:
+        st.info("Select at least one building above to see its electricity use.")
+        return
     d = cur[cur.building.isin(sel)]
     pv = prv[prv.building.isin(sel)]
     hourly = d.groupby("ts").energy_kwh.sum()
