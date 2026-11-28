@@ -134,8 +134,8 @@ def kpi(label, value, unit="", note="", tone="good", dark=False):
             f'<div class="kpi-note {tone}">{note}</div></div>')
 
 
-def style(fig: go.Figure, h: int = 320) -> go.Figure:
-    fig.update_layout(height=h, margin=dict(l=12, r=12, t=44, b=12), paper_bgcolor="rgba(0,0,0,0)",
+def style(fig: go.Figure, h: int = 320, margin: dict | None = None) -> go.Figure:
+    fig.update_layout(height=h, margin=margin or dict(l=12, r=12, t=44, b=12), paper_bgcolor="rgba(0,0,0,0)",
                       plot_bgcolor="rgba(0,0,0,0)", colorway=SERIES,
                       font=dict(family="Source Sans 3, Segoe UI, sans-serif", color=C["ink"], size=13),
                       legend=dict(orientation="h", yanchor="bottom", y=1.03, x=1, xanchor="right", itemsizing="constant", title=None), hovermode="x unified")
@@ -153,8 +153,8 @@ def style(fig: go.Figure, h: int = 320) -> go.Figure:
     return fig
 
 
-def show(fig: go.Figure, h: int = 320):
-    style(fig, h)
+def show(fig: go.Figure, h: int = 320, margin: dict | None = None):
+    style(fig, h, margin)
     try:
         st.plotly_chart(fig, width="stretch", config=CFG, theme=None)
     except Exception:
@@ -295,7 +295,7 @@ def live_panel():
                     line=dict(color=C["amber"], width=2), fillcolor="rgba(217,149,26,.15)")
     fig.add_scatter(x=df.ts, y=df.load, name="Campus load", mode="lines", line=dict(color=C["forest"], width=3))
     fig.add_hline(y=D.SANCTIONED_DEMAND_KW, line_dash="dot", line_color=C["coral"],
-                  annotation_text="Sanctioned demand (420 kW)", annotation_position="bottom left")
+                  annotation_text="Sanctioned demand (420 kW)", annotation_position="bottom right")
     fig.update_yaxes(range=[0, max(D.SANCTIONED_DEMAND_KW * 1.08, df.load.max() * 1.1)])
     show(fig, 260)
 
@@ -345,7 +345,9 @@ def page_overview():
         fig = go.Figure(go.Bar(y=d.building, x=d.energy_kwh, orientation="h", marker_color=C["leaf"],
                                text=[f"{v/1000:.1f} MWh" for v in d.energy_kwh], textposition="outside", cliponaxis=False))
         fig.update_layout(hovermode="closest")
-        show(fig, 300)
+        fig.update_xaxes(range=[0, d.energy_kwh.max() * 1.25], showticklabels=False, showgrid=False)
+        fig.update_yaxes(ticksuffix="   ")
+        show(fig, 300, dict(l=12, r=24, t=10, b=12))
     with b, card(dark=True):
         avoided = cam_cur.solar_used.sum() * ef / 1000
         title("Carbon offset tracker", f"Avoided by rooftop solar, last {days} days")
