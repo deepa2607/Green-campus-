@@ -1,6 +1,6 @@
 streamlit>=1.40
 pandas>=2.0
 numpy>=1.26
+plotly
 requests>=2.31
 tzdata
-plotly
