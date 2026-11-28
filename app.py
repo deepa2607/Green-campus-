@@ -138,7 +138,7 @@ def style(fig: go.Figure, h: int = 320) -> go.Figure:
     fig.update_layout(height=h, margin=dict(l=12, r=12, t=44, b=12), paper_bgcolor="rgba(0,0,0,0)",
                       plot_bgcolor="rgba(0,0,0,0)", colorway=SERIES,
                       font=dict(family="Source Sans 3, Segoe UI, sans-serif", color=C["ink"], size=13),
-                      legend=dict(orientation="h", yanchor="bottom", y=1.02, x=0, title=None), hovermode="x unified")
+                      legend=dict(orientation="h", yanchor="bottom", y=1.03, x=1, xanchor="right", itemsizing="constant", title=None), hovermode="x unified")
     fig.update_xaxes(showgrid=False, linecolor="#9DB5A4", title=None, tickfont=dict(color="#1B1F1C", size=13),
                      title_font=dict(color="#1B1F1C"), automargin=True)
     fig.update_yaxes(gridcolor="#DDE8DF", zeroline=False, title=None, tickfont=dict(color="#1B1F1C", size=13),
@@ -291,11 +291,11 @@ def live_panel():
                      unsafe_allow_html=True)
     df = pd.DataFrame(buf)
     fig = go.Figure()
-    fig.add_scatter(x=df.ts, y=df.solar, name="Solar (kW)", mode="lines", fill="tozeroy",
+    fig.add_scatter(x=df.ts, y=df.solar, name="Solar", mode="lines", fill="tozeroy",
                     line=dict(color=C["amber"], width=2), fillcolor="rgba(217,149,26,.15)")
-    fig.add_scatter(x=df.ts, y=df.load, name="Campus load (kW)", mode="lines", line=dict(color=C["forest"], width=3))
+    fig.add_scatter(x=df.ts, y=df.load, name="Campus load", mode="lines", line=dict(color=C["forest"], width=3))
     fig.add_hline(y=D.SANCTIONED_DEMAND_KW, line_dash="dot", line_color=C["coral"],
-                  annotation_text="Sanctioned demand", annotation_position="top left")
+                  annotation_text="Sanctioned demand (420 kW)", annotation_position="bottom left")
     fig.update_yaxes(range=[0, max(D.SANCTIONED_DEMAND_KW * 1.08, df.load.max() * 1.1)])
     show(fig, 260)
 
@@ -315,7 +315,7 @@ def page_overview():
     c[3].markdown(kpi("Waste segregated", f"{seg:.0f}", "%", "Target 90%", "good" if seg >= 90 else "warn"), unsafe_allow_html=True)
     st.write("")
     with card():
-        title("Live campus pulse", "Load and solar generation, refreshed every few seconds")
+        title("Live campus pulse", "Load and solar generation in kW, refreshed every few seconds")
         frag = st.fragment(run_every=3 if live_on else None)(live_panel)
         frag()
     st.write("")
